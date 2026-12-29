@@ -1,9 +1,25 @@
 # AGENTS.md — GramKala (Rural Artisan Marketplace)
 
-## Current state
-- Greenfield repo: **no app code, manifests, migrations, tests, or CI yet** (as of 2026-12-27). Do not assume `npm` scripts or framework files exist; the first build session creates them.
-- Only `.agents/skills/web-design-guidelines/` and `skills-lock.json` exist.
-- When you add `package.json`, migrations, or env setup, update this file with the real commands and prerequisites.
+## Current state (as of 2026-12-29)
+- **MVP app is built** on Next.js 16.5.3 (App Router, React 19.3.1, TypeScript, Tailwind CSS v4, zod): storefront, auth, cart, checkout, buyer orders + reviews, seller workspace, admin workspace. Source in `src/`.
+- **Phase 1 demo runtime = local SQLite** via built-in `node:sqlite` at `.data/gramkala.db` (auto-created + seeded on first run, gitignored). No env vars are needed locally; demo accounts use password `demo1234` (one-click login on `/login`). Requires Node.js 24+.
+- **Phase 2 Supabase artifacts are ready** but not wired into the app yet:
+  - `supabase/migrations/20261229000000_init.sql` — tables, triggers, RLS, RPCs (`place_order`, `update_sub_order_status`, `submit_review`), storage bucket `gramkala-images`. Validated on PGlite with 120 assertions.
+  - `scripts/seed-supabase.mjs` — seeds Auth users + demo data via REST (no deps; reads `.env.local`).
+  - `supabase/tests/migration.test.mjs` — `npm run test:db` replays the migration on PGlite and tests RLS/RPCs for every role (120 assertions, no Docker/credentials needed).
+  - `supabase/README.md` — setup steps, security model, RPC signatures, cutover checklist.
+- Cutover to Supabase Auth/PostgREST/Storage + Vercel deploy are **pending a Supabase project URL/keys** in `.env.local` (see `.env.example`).
+- No Supabase CLI, Docker, Vercel CLI or `gh` CLI installed locally. Git remote: `origin https://github.com/dhruvvaka/gramkala.git` (branch `main`).
+
+## Commands
+- `npm install` — install dependencies.
+- `npm run dev` — start dev server at http://localhost:3000 (SQLite demo; delete `.data/` while stopped to re-seed).
+- `npm run typecheck` — `tsc --noEmit`.
+- `npm run lint` — `eslint .`.
+- `npm run build` — production build.
+- `npm run test:db` — migration + RLS + RPC tests on PGlite (no Supabase project needed).
+- `node scripts/seed-supabase.mjs [--reset]` — seed a hosted Supabase project (needs `.env.local`).
+- Apply SQL migrations by pasting into Supabase SQL Editor (or `npx supabase db push` once the CLI is set up); never change schema only in the dashboard.
 
 ## Project
 - 8-week college PBL: multi-vendor marketplace where rural women artisans sell handicrafts/art directly to buyers. Working name **GramKala** (placeholder).
